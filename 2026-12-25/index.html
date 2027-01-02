@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Pages are made the day before. One whose day has not come in Maine sends you to the front page, and once it has come, the
+// front page sends you to it (#today). The address stays the front page's: that is the one to keep and to share
+const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/New_York' }), sent = location.hash === '#today';
+if ('2026-12-25' > today && !document.querySelector('base')) location.replace('../');
+else if (sent) {
+  document.head.prepend(Object.assign(document.createElement('base'), { href: location.href }));
+  history.replaceState(null, '', '../');
+}
+</script>
+<title>Friday, December 25, 2026: Birds and aquatic animals of Maine</title>
+<meta property="og:title" content="Birds and aquatic animals of Maine">
+<meta property="og:description" content="Old natural history drawings, a new page every day.">
+<meta property="og:image" content="https://jlepore30.github.io/maine-animals/2026-12-25/small.jpg">
+<meta name="theme-color" content="#20342f">
+<link rel="preload" href="../old-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family:"Old Standard TT"; src:url(../old-standard-normal.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:"Old Standard TT"; font-style:italic; src:url(../old-standard-italic.woff2) format("woff2"); font-display:swap; }
+/* An 1800s natural history book: a title that dissolves into the plate, green cloth, gilt lettering */
+:root { --cloth:#2c4640; --cloth-deep:#20342f; --paper:#f2ede2; --ink:#2b2620; --gilt:#dcc793; --thread:#d5dccf;
+  --face:"Old Standard TT","Bodoni 72 Oldstyle","Bodoni MT","Century Schoolbook",Georgia,serif; }
+* { box-sizing:border-box; }
+@view-transition { navigation:auto; }  /* from day to day, one picture dissolves into the next */
+html { -webkit-text-size-adjust:100%; background:var(--cloth-deep); }
+body { margin:0; color:var(--thread); font:1.125rem/1.5 var(--face); }
+a { color:inherit; text-decoration-thickness:1px; text-underline-offset:.2em; }
+:focus-visible { outline:2px solid var(--gilt); outline-offset:3px; }
+h1,h2,p,ul { margin:0; padding:0; } ul { list-style:none; }
+
+.book { --tall:min(100svh - 8.5rem, 1100px, (100vw - 4rem) * 4 / 3); display:flex; flex-direction:column; align-items:center; justify-content:center; padding-top:2rem; overflow-x:clip;
+  /* the whole first screen, also behind a phone's address bar, so that the rest shows only on scrolling */
+  --behind:0rem; min-height:calc(100lvh + var(--behind)); padding-bottom:calc(100lvh - 100svh + var(--behind)); }
+.caption { order:1; padding:1.125rem 0 1.175rem; text-align:center; line-height:1.4; }
+.turn { display:flex; align-items:center; justify-content:center; gap:.4rem; color:var(--gilt); height:2.3rem; }
+h1 { font-size:1.3rem; font-weight:400; } .hint { font-style:italic; }
+
+.finger { display:none; } @media (hover:none) { .mouse { display:none; } .finger { display:inline; } .book { --behind:5rem; } }  /* iPhones draw the page behind the bar, past 100lvh */
+.sheet { view-transition-name:plate; touch-action:pan-y pinch-zoom; position:relative; height:var(--tall); aspect-ratio:3/4; container-type:size; background:var(--paper); box-shadow:0 1.2rem 2.4rem -.8rem #0d1a16c0; }
+.sheet::before, .cover::before { content:""; position:absolute; z-index:1; inset:1.5% 2%; border:3px double #2b262090; pointer-events:none; }
+
+/* the cover: the same sheet with the title on it, which dissolves to leave the animals */
+.cover { display:none; position:absolute; inset:0; z-index:3; cursor:pointer; background:var(--paper) url(../paper.webp) center/cover; color:var(--ink); flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-bottom:7cqh; }
+.closed .cover, .opening .cover { display:flex; }
+.cover span { display:block; line-height:1; }
+.cover .big { font-size:7.1cqw; letter-spacing:.09em; margin-right:-.09em; text-transform:uppercase; }
+.cover .place { font-size:11.5cqw; }
+.cover .wee { font-size:4.2cqw; font-style:italic; margin:3cqw 0; }
+/* the words go first, then the animals come up through the paper, so that the two never tangle */
+.opening .cover > * { animation:leave .8s ease-in-out forwards; }
+.opening .cover { animation:leave 1.3s .6s ease-in-out forwards; }
+@keyframes leave { to { opacity:0; } }
+
+/* the line by the picture waits for the cover to go */
+.closed .caption { opacity:0; } .opening .caption { animation:appear 1s .9s both; }
+@keyframes appear { from { opacity:0; } to { opacity:1; } }
+
+.sheet > img, .sheet > svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.sheet .veil { fill:var(--paper); fill-rule:evenodd; opacity:0; transition:opacity .25s; pointer-events:none; }
+.sheet svg.on .veil { opacity:.82; }
+.sheet .shapes path { fill:transparent; outline:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+/* the name, on a specimen label beside its animal */
+.tag { display:none; position:absolute; left:0; top:0; width:max-content; max-width:min(17rem, 100cqw - 2.25rem); padding:.6rem 1.05rem .65rem; color:var(--ink); background:#fbf8f0; border:1px solid var(--ink);
+  outline:1px solid #2b262080; outline-offset:-5px; text-align:center; line-height:1.2; pointer-events:none; z-index:1; transform-origin:0 0; }
+.on ~ .tag { display:block; }
+.tag strong { display:block; font-weight:400; font-size:1.25rem; } .tag i { font-size:1.05rem; }
+.tag span { display:block; margin-top:.45rem; padding-top:.5rem; border-top:1px solid #2b262050; font-size:1.02rem; line-height:1.32; text-wrap:balance; }
+
+.after { background:var(--cloth); padding:3rem 1.25rem 3.4rem; text-align:center; }
+h2 { font-size:1.75rem; font-weight:400; line-height:1.2; color:var(--gilt); }
+.after p { max-width:46rem; margin:.8rem auto 0; text-wrap:balance; }
+
+/* the days, on a card that the date opens: one month at a time, as in an almanac */
+#date { font:inherit; color:inherit; background:none; border:0; padding:.3rem .1rem; }
+#date:enabled { cursor:pointer; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.3em; } #date:enabled:hover { text-decoration-thickness:2px; }
+#days { position:absolute; inset:auto; margin:0; width:20.5rem; max-width:calc(100vw - 1rem); max-height:none; padding:0; border:1px solid var(--ink); color:var(--ink); background:#fbf8f0; box-shadow:0 1rem 2.4rem -.6rem #000a; }
+#days::backdrop { background:none; } #days :focus-visible { outline-color:var(--ink); outline-offset:-2px; }
+.month { margin:4px; padding:.35rem .8rem .8rem; border:1px solid #2b262080; text-align:center; }
+.month header { display:flex; align-items:center; justify-content:space-between; border-bottom:3px double #2b262070; }
+.month ol { list-style:none; margin:.4rem 0 0; padding:0; display:grid; grid-template-columns:repeat(7,1fr); }
+.month li { line-height:2.4rem; color:#2b262059; } .month .week { font-style:italic; color:var(--ink); }
+.month li a { display:block; color:var(--ink); text-decoration:none; }
+.month li a:hover { background:#2c464026; }
+.month li a[aria-current] { background:var(--cloth); color:var(--paper); }
+#newest { color:var(--ink); } #newest[hidden] { display:none; }
+.arrow { flex:none; width:2.75rem; height:2.75rem; display:grid; place-items:center; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+.arrow svg { width:.7rem; height:1.2rem; fill:none; stroke:currentColor; stroke-width:1.5; }
+.arrow:hover svg { stroke-width:2.4; } .arrow[hidden] { display:grid; visibility:hidden; }
+
+details { max-width:60rem; margin:1.2rem auto 0; } summary { cursor:pointer; width:fit-content; margin-inline:auto; list-style:none; }
+summary::-webkit-details-marker { display:none; }  /* iPhones show the usual triangle as an emoji */
+summary::before { content:""; display:inline-block; width:.5rem; height:.5rem; margin-right:.6rem; border:solid; border-width:1.5px 1.5px 0 0; transform:translateY(-.1rem) rotate(45deg); }
+[open] > summary::before { transform:translateY(-.25rem) rotate(135deg); }
+details ul { columns:2 24rem; column-gap:3rem; margin-top:1rem; text-align:left; }
+details li { padding-bottom:.6rem; break-inside:avoid; overflow-wrap:anywhere; }
+
+@media (max-width:40rem) {
+  .book { --tall:min(100svh - 6.5rem, (100vw - 1.5rem) * 4 / 3); padding-top:.75rem; }
+  .caption { padding:.75rem .5rem .9rem; } h1 { font-size:min(1.3rem,4.4vw); white-space:nowrap; } .hint { font-size:min(1em,4vw); }
+}
+@media (orientation:landscape) and (max-height:30rem) {  /* a phone on its side: the date goes beside the picture */
+  .book { --tall:calc(100svh - 1.5rem); flex-direction:row; gap:1.5rem; padding-top:0; }
+  .tag { max-width:17rem; } .book:has(svg.on) .caption { visibility:hidden; }
+}
+@media (prefers-reduced-motion:reduce) {
+  * { transition:none !important; }
+}
+</style>
+<script>
+// The cover shows on arriving or refreshing, not when turning from one day to another
+{ const how = performance.getEntriesByType('navigation')[0]?.type, within = document.referrer.startsWith(location.origin + '/');
+  if (sent || how === 'reload' || (how !== 'back_forward' && !within)) document.documentElement.classList.add('closed'); }
+</script>
+</head>
+<body>
+<main class="book">
+  <header class="caption">
+    <div class="turn">
+      <a class="arrow" id="earlier" hidden><svg viewBox="0 0 7 12"><path d="M6 1 1 6l5 5"/></svg></a>
+      <h1><button id="date" disabled aria-haspopup="dialog">Friday, December 25, 2026</button></h1>
+      <a class="arrow" id="later" hidden><svg viewBox="0 0 7 12"><path d="m1 1 5 5-5 5"/></svg></a>
+    </div>
+    <p class="hint"><span class="mouse">Hover over</span><span class="finger">Tap</span> an animal for details.</p>
+  </header>
+  <div class="sheet">
+    <img src="page.webp" width="1200" height="1600" alt="Old animal illustrations: Black Crappie, Black-legged Kittiwake, Bullock&#x27;s Oriole, Clay-colored Sparrow, Common Eider, Common Whelk, Glaucous Gull, Harp Seal, Purple Finch, Striped Bass, White Perch, White Sucker, Yellow-bellied Sapsucker">
+    <svg viewBox="0 0 1200 1600"><path class="veil"/><g class="shapes"><path d="M887.5,1270 892.5,1270 897.5,1275 902.5,1270 907.5,1275 942.5,1275 947.5,1280 952.5,1280 957.5,1285 962.5,1285 970,1292.5 970,1297.5 972.5,1300 987.5,1300 992.5,1305 1002.5,1305 1007.5,1310 1012.5,1310 1017.5,1315 1022.5,1315 1032.5,1325 1037.5,1325 1067.5,1355 1077.5,1355 1095,1372.5 1095,1392.5 1082.5,1405 1077.5,1405 1067.5,1415 1062.5,1415 1052.5,1425 1042.5,1425 1037.5,1430 1032.5,1430 1027.5,1435 1017.5,1435 1010,1442.5 1010,1452.5 1005,1457.5 1005,1472.5 1000,1477.5 1000,1482.5 997.5,1485 992.5,1485 987.5,1490 982.5,1490 977.5,1485 972.5,1485 970,1482.5 970,1477.5 965,1472.5 965,1467.5 960,1462.5 960,1457.5 957.5,1455 952.5,1460 947.5,1460 942.5,1465 922.5,1465 917.5,1470 897.5,1470 892.5,1475 877.5,1475 872.5,1470 862.5,1470 857.5,1465 852.5,1465 845,1457.5 845,1452.5 840,1447.5 840,1442.5 835,1437.5 835,1422.5 832.5,1420 827.5,1420 822.5,1425 817.5,1425 807.5,1435 802.5,1435 797.5,1440 787.5,1440 782.5,1445 762.5,1445 750,1432.5 750,1412.5 755,1407.5 755,1402.5 760,1397.5 760,1392.5 765,1387.5 765,1382.5 760,1377.5 760,1372.5 755,1367.5 755,1362.5 750,1357.5 750,1337.5 762.5,1325 787.5,1325 792.5,1330 797.5,1330 802.5,1335 812.5,1335 822.5,1345 837.5,1345 840,1342.5 835,1337.5 835,1302.5 857.5,1280 862.5,1280 867.5,1275 882.5,1275Z"/><path d="M887.5,850 897.5,850 902.5,855 912.5,855 917.5,860 922.5,860 935,872.5 935,877.5 940,882.5 940,892.5 945,897.5 945,907.5 947.5,910 952.5,910 957.5,915 972.5,915 977.5,920 987.5,920 992.5,925 997.5,925 1002.5,930 1007.5,930 1012.5,935 1022.5,935 1032.5,945 1037.5,945 1042.5,950 1047.5,950 1052.5,955 1057.5,955 1062.5,960 1072.5,960 1077.5,965 1117.5,965 1122.5,970 1132.5,970 1145,982.5 1145,997.5 1150,1002.5 1145,1007.5 1145,1012.5 1137.5,1020 1127.5,1020 1125,1022.5 1125,1027.5 1112.5,1040 1107.5,1040 1102.5,1045 1097.5,1040 1082.5,1040 1077.5,1035 1062.5,1035 1057.5,1030 1002.5,1030 1000,1032.5 1000,1057.5 995,1062.5 995,1067.5 985,1077.5 985,1082.5 977.5,1090 972.5,1090 962.5,1100 957.5,1100 952.5,1105 932.5,1105 915,1087.5 915,1072.5 925,1062.5 925,1052.5 940,1037.5 932.5,1030 927.5,1030 922.5,1025 917.5,1025 912.5,1020 907.5,1020 875,987.5 875,982.5 870,977.5 870,972.5 865,967.5 865,952.5 860,947.5 860,932.5 865,927.5 865,917.5 862.5,915 827.5,915 815,902.5 815,887.5 832.5,870 842.5,870 847.5,865 857.5,865 862.5,860 867.5,860 872.5,855 882.5,855Z"/><path d="M887.5,605 902.5,605 907.5,610 927.5,610 932.5,615 937.5,615 957.5,635 967.5,635 972.5,640 982.5,640 987.5,645 992.5,645 997.5,650 1002.5,650 1012.5,660 1017.5,660 1027.5,670 1032.5,670 1037.5,675 1042.5,675 1047.5,680 1057.5,680 1062.5,685 1117.5,685 1130,697.5 1130,727.5 1122.5,735 1117.5,735 1112.5,740 1082.5,740 1070,752.5 1095,777.5 1095,792.5 1087.5,800 1032.5,800 1027.5,795 1022.5,795 1017.5,790 1007.5,790 957.5,740 952.5,740 947.5,735 937.5,735 925,722.5 925,717.5 922.5,715 917.5,715 912.5,710 907.5,710 902.5,705 897.5,705 892.5,700 887.5,700 882.5,695 877.5,695 872.5,690 867.5,690 855,677.5 855,672.5 835,652.5 835,632.5 842.5,625 857.5,625 882.5,650 887.5,650 890,647.5 890,642.5 887.5,640 882.5,640 880,637.5 880,632.5 875,627.5 875,617.5Z"/><path d="M177.5,780 197.5,780 210,792.5 210,797.5 215,802.5 215,807.5 230,822.5 230,842.5 235,847.5 235,857.5 240,862.5 235,867.5 240,872.5 240,877.5 250,887.5 250,897.5 245,902.5 247.5,905 257.5,905 262.5,900 267.5,905 272.5,905 277.5,910 285,902.5 285,897.5 290,892.5 290,887.5 300,877.5 300,872.5 305,867.5 305,862.5 307.5,860 327.5,860 335,867.5 335,897.5 340,902.5 335,907.5 335,912.5 325,922.5 325,927.5 315,937.5 315,942.5 292.5,965 287.5,965 275,977.5 275,992.5 270,997.5 270,1007.5 265,1012.5 265,1022.5 260,1027.5 260,1032.5 250,1042.5 250,1057.5 255,1062.5 255,1072.5 250,1077.5 250,1082.5 237.5,1095 227.5,1095 222.5,1090 202.5,1090 190,1077.5 190,1067.5 195,1062.5 195,1017.5 200,1012.5 200,1007.5 192.5,1000 157.5,1000 145,987.5 145,962.5 152.5,955 157.5,955 162.5,950 172.5,950 177.5,955 190,942.5 185,937.5 185,932.5 182.5,930 177.5,930 165,917.5 165,902.5 160,897.5 165,892.5 165,862.5 160,857.5 160,852.5 165,847.5 165,842.5 155,832.5 155,817.5 165,807.5 165,792.5Z"/><path d="M527.5,925 562.5,925 567.5,930 572.5,930 582.5,940 587.5,940 595,947.5 595,952.5 600,957.5 600,962.5 605,967.5 605,1007.5 607.5,1010 667.5,1010 672.5,1015 692.5,1015 697.5,1020 702.5,1020 707.5,1025 717.5,1025 722.5,1030 727.5,1030 732.5,1035 737.5,1035 752.5,1050 757.5,1050 762.5,1055 767.5,1055 772.5,1060 782.5,1060 787.5,1065 807.5,1065 812.5,1070 822.5,1070 827.5,1075 832.5,1075 845,1087.5 845,1107.5 822.5,1130 812.5,1130 807.5,1135 802.5,1135 800,1137.5 800,1142.5 802.5,1145 807.5,1145 810,1147.5 810,1152.5 815,1157.5 815,1162.5 822.5,1170 827.5,1170 840,1182.5 840,1202.5 832.5,1210 827.5,1210 822.5,1215 802.5,1215 800,1217.5 805,1222.5 805,1227.5 800,1232.5 800,1242.5 792.5,1250 787.5,1250 782.5,1255 777.5,1255 772.5,1250 727.5,1250 712.5,1265 677.5,1265 672.5,1270 667.5,1270 662.5,1275 642.5,1275 637.5,1270 632.5,1270 627.5,1265 617.5,1265 612.5,1270 592.5,1270 587.5,1275 557.5,1275 552.5,1270 547.5,1270 542.5,1265 517.5,1265 512.5,1270 502.5,1270 497.5,1265 492.5,1270 482.5,1270 477.5,1265 472.5,1265 462.5,1255 417.5,1255 412.5,1250 377.5,1250 372.5,1245 362.5,1245 350,1232.5 350,1222.5 345,1217.5 345,1192.5 340,1187.5 340,1177.5 345,1172.5 345,1162.5 350,1157.5 350,1137.5 345,1132.5 345,1122.5 350,1117.5 350,1102.5 355,1097.5 355,1092.5 370,1077.5 370,1032.5 375,1027.5 375,1022.5 385,1012.5 385,1007.5 392.5,1000 397.5,1000 402.5,995 412.5,995 417.5,990 432.5,990 440,982.5 440,977.5 442.5,975 447.5,975 452.5,970 457.5,970 462.5,965 467.5,965 472.5,960 477.5,960 480,957.5 480,952.5 492.5,940 497.5,940 502.5,935 507.5,935 512.5,930 522.5,930Z"/><path d="M1022.5,415 1072.5,415 1080,422.5 1080,427.5 1090,437.5 1090,442.5 1095,447.5 1095,462.5 1100,467.5 1100,472.5 1105,477.5 1105,482.5 1110,487.5 1110,527.5 1100,537.5 1100,542.5 1090,552.5 1090,562.5 1075,577.5 1075,582.5 1070,587.5 1070,592.5 1052.5,610 1042.5,610 1030,597.5 1030,592.5 1025,587.5 1025,577.5 1015,567.5 1015,552.5 1010,547.5 1010,517.5 1005,512.5 1005,507.5 995,497.5 995,487.5 990,482.5 990,457.5 995,452.5 995,442.5Z"/><path d="M157.5,1145 177.5,1145 182.5,1150 197.5,1150 225,1177.5 225,1182.5 230,1187.5 230,1197.5 235,1202.5 235,1217.5 242.5,1225 262.5,1225 267.5,1230 282.5,1230 287.5,1235 297.5,1235 302.5,1240 312.5,1240 317.5,1245 322.5,1245 327.5,1250 342.5,1250 347.5,1255 357.5,1255 362.5,1260 372.5,1260 382.5,1270 402.5,1270 407.5,1275 442.5,1275 447.5,1280 457.5,1280 475,1297.5 475,1302.5 480,1307.5 480,1327.5 465,1342.5 465,1347.5 460,1352.5 460,1362.5 447.5,1375 442.5,1375 437.5,1380 427.5,1380 422.5,1375 407.5,1375 402.5,1370 392.5,1370 387.5,1365 357.5,1365 352.5,1360 322.5,1360 320,1362.5 322.5,1365 347.5,1365 352.5,1370 362.5,1370 367.5,1375 377.5,1375 387.5,1385 392.5,1385 400,1392.5 400,1397.5 405,1402.5 405,1407.5 410,1412.5 410,1417.5 432.5,1440 437.5,1440 465,1467.5 465,1482.5 460,1487.5 460,1492.5 447.5,1505 442.5,1505 437.5,1510 352.5,1510 347.5,1515 187.5,1515 182.5,1510 137.5,1510 132.5,1505 127.5,1505 110,1487.5 110,1447.5 117.5,1440 142.5,1440 152.5,1430 157.5,1430 162.5,1425 167.5,1425 185,1407.5 185,1402.5 187.5,1400 192.5,1400 202.5,1390 207.5,1390 212.5,1385 217.5,1385 225,1377.5 222.5,1375 212.5,1375 207.5,1370 197.5,1370 192.5,1365 187.5,1365 182.5,1360 177.5,1360 167.5,1350 162.5,1350 150,1337.5 150,1332.5 140,1322.5 140,1317.5 135,1312.5 135,1307.5 130,1302.5 130,1297.5 125,1292.5 125,1272.5 120,1267.5 120,1252.5 125,1247.5 125,1232.5 122.5,1230 92.5,1230 87.5,1225 82.5,1225 75,1217.5 75,1207.5 70,1202.5 75,1197.5 75,1187.5 80,1182.5 80,1177.5 82.5,1175 87.5,1175 97.5,1165 117.5,1165 122.5,1160 127.5,1160 132.5,1155 137.5,1155 142.5,1150 152.5,1150Z"/><path d="M882.5,385 922.5,385 927.5,390 932.5,390 942.5,400 947.5,395 952.5,400 957.5,400 965,407.5 965,422.5 960,427.5 960,437.5 955,442.5 955,447.5 947.5,455 932.5,455 927.5,450 922.5,455 917.5,455 890,482.5 890,487.5 897.5,495 902.5,495 905,497.5 905,507.5 907.5,510 912.5,510 915,512.5 915,527.5 905,537.5 905,542.5 910,547.5 910,552.5 915,557.5 910,562.5 910,567.5 907.5,570 892.5,570 887.5,565 847.5,565 842.5,560 812.5,560 807.5,565 802.5,565 797.5,570 777.5,570 772.5,565 767.5,565 762.5,560 757.5,560 755,557.5 755,547.5 752.5,545 702.5,545 697.5,540 667.5,540 662.5,535 647.5,535 642.5,530 627.5,530 622.5,525 602.5,525 597.5,520 537.5,520 532.5,525 517.5,525 512.5,530 502.5,530 497.5,535 487.5,535 477.5,545 472.5,545 465,537.5 465,522.5 475,512.5 475,502.5 487.5,490 492.5,490 495,487.5 495,472.5 490,467.5 490,452.5 497.5,445 512.5,445 517.5,450 522.5,450 527.5,455 532.5,455 537.5,460 542.5,460 545,457.5 545,427.5 552.5,420 562.5,420 575,432.5 575,437.5 582.5,445 587.5,445 592.5,440 597.5,440 602.5,435 607.5,435 612.5,430 617.5,430 622.5,425 627.5,425 632.5,420 642.5,420 647.5,415 657.5,415 662.5,410 682.5,410 687.5,405 707.5,405 712.5,400 762.5,400 767.5,395 792.5,395 797.5,400 852.5,400 857.5,395 862.5,395 867.5,390 877.5,390Z"/><path d="M337.5,380 357.5,380 365,387.5 365,407.5 357.5,415 352.5,415 325,442.5 325,447.5 327.5,450 332.5,445 352.5,445 375,467.5 375,482.5 365,492.5 365,502.5 370,507.5 365,512.5 365,527.5 370,532.5 365,537.5 365,542.5 357.5,550 352.5,550 345,557.5 350,562.5 350,582.5 340,592.5 340,622.5 335,627.5 335,632.5 322.5,645 302.5,645 292.5,635 272.5,635 262.5,645 252.5,645 242.5,655 237.5,655 222.5,670 217.5,670 212.5,675 207.5,675 202.5,680 192.5,680 185,687.5 185,692.5 182.5,695 177.5,695 162.5,710 157.5,710 152.5,715 147.5,715 142.5,720 137.5,720 132.5,725 127.5,725 122.5,720 117.5,720 110,712.5 110,687.5 145,652.5 145,642.5 150,637.5 150,632.5 165,617.5 165,612.5 162.5,610 157.5,610 150,602.5 150,597.5 145,592.5 145,587.5 137.5,580 132.5,580 125,572.5 125,567.5 110,552.5 110,537.5 115,532.5 115,527.5 122.5,520 137.5,520 175,482.5 175,477.5 182.5,470 187.5,470 190,467.5 190,462.5 195,457.5 195,452.5 197.5,450 202.5,450 207.5,445 232.5,445 237.5,440 242.5,440 255,427.5 255,422.5 260,417.5 260,407.5 265,402.5 265,397.5 277.5,385 307.5,385 317.5,395 327.5,385 332.5,385Z"/><path d="M567.5,640 572.5,645 582.5,645 617.5,680 647.5,650 662.5,650 667.5,645 677.5,645 682.5,650 692.5,650 705,662.5 705,672.5 707.5,675 712.5,675 715,677.5 715,682.5 722.5,690 742.5,690 747.5,695 762.5,695 767.5,700 782.5,700 787.5,705 797.5,705 802.5,710 812.5,710 817.5,715 832.5,715 837.5,720 847.5,720 870,742.5 870,757.5 862.5,765 857.5,765 847.5,775 842.5,775 837.5,780 832.5,780 827.5,785 822.5,785 817.5,790 807.5,790 802.5,795 792.5,795 787.5,800 772.5,800 767.5,805 752.5,805 747.5,810 732.5,810 725,817.5 725,827.5 720,832.5 720,837.5 715,842.5 715,847.5 710,852.5 710,857.5 702.5,865 697.5,865 692.5,870 687.5,865 682.5,865 670,852.5 670,847.5 660,837.5 660,827.5 655,822.5 655,817.5 652.5,815 632.5,815 627.5,810 607.5,810 602.5,805 597.5,805 582.5,820 577.5,820 572.5,825 567.5,825 562.5,830 557.5,830 552.5,835 532.5,835 530,832.5 530,827.5 520,817.5 520,812.5 510,802.5 510,797.5 507.5,795 502.5,795 500,792.5 500,787.5 497.5,785 472.5,785 467.5,790 462.5,790 452.5,800 447.5,800 442.5,805 437.5,805 432.5,810 427.5,810 422.5,815 417.5,815 412.5,820 407.5,820 402.5,825 382.5,825 370,812.5 370,802.5 380,792.5 380,772.5 385,767.5 385,732.5 380,727.5 380,717.5 375,712.5 375,702.5 370,697.5 370,687.5 365,682.5 365,677.5 377.5,665 392.5,665 397.5,670 407.5,670 412.5,675 417.5,675 427.5,685 432.5,685 447.5,700 452.5,700 462.5,710 467.5,710 472.5,715 502.5,715 510,707.5 510,702.5 545,667.5 545,662.5 555,652.5 555,647.5 557.5,645 562.5,645Z"/><path d="M812.5,115 837.5,115 842.5,120 852.5,120 872.5,140 877.5,140 882.5,145 907.5,120 917.5,120 922.5,125 927.5,125 945,142.5 945,147.5 960,162.5 960,167.5 965,172.5 965,177.5 970,182.5 970,187.5 972.5,190 977.5,190 982.5,185 997.5,185 1002.5,180 1007.5,180 1012.5,175 1017.5,175 1022.5,170 1027.5,170 1032.5,165 1062.5,165 1065,167.5 1065,172.5 1070,177.5 1070,187.5 1065,192.5 1065,197.5 1060,202.5 1060,207.5 1055,212.5 1055,232.5 1060,237.5 1060,242.5 1065,247.5 1065,252.5 1070,257.5 1070,267.5 1062.5,275 1057.5,275 1052.5,280 1047.5,280 1042.5,275 1027.5,275 1022.5,270 1017.5,270 1007.5,260 1002.5,260 997.5,255 992.5,255 987.5,250 977.5,250 975,252.5 975,267.5 970,272.5 970,292.5 957.5,305 952.5,305 947.5,310 942.5,305 937.5,305 927.5,295 912.5,295 897.5,280 892.5,280 887.5,285 852.5,285 845,292.5 845,297.5 840,302.5 840,307.5 817.5,330 807.5,330 795,317.5 795,312.5 780,297.5 780,287.5 772.5,280 757.5,280 752.5,275 747.5,275 742.5,270 737.5,270 732.5,265 727.5,265 722.5,260 717.5,260 712.5,255 702.5,255 697.5,250 692.5,250 687.5,245 682.5,245 675,237.5 675,212.5 682.5,205 687.5,205 697.5,195 702.5,195 707.5,190 712.5,190 722.5,180 727.5,180 732.5,175 737.5,175 747.5,165 752.5,165 757.5,160 762.5,160 767.5,155 782.5,155 795,142.5 795,137.5 800,132.5 800,127.5Z"/><path d="M397.5,160 402.5,160 407.5,165 412.5,165 417.5,170 422.5,170 437.5,185 442.5,185 452.5,195 502.5,195 507.5,200 527.5,200 532.5,205 537.5,205 542.5,210 552.5,210 557.5,215 567.5,215 572.5,220 582.5,220 587.5,225 592.5,225 605,237.5 605,262.5 592.5,275 582.5,275 577.5,280 562.5,280 557.5,285 542.5,285 537.5,290 502.5,290 487.5,305 477.5,305 472.5,310 462.5,310 457.5,315 452.5,310 447.5,310 440,302.5 440,292.5 437.5,290 427.5,290 415,302.5 415,307.5 407.5,315 402.5,315 397.5,320 372.5,320 370,317.5 370,312.5 365,307.5 365,292.5 362.5,290 347.5,290 337.5,300 327.5,300 322.5,305 307.5,305 302.5,310 297.5,305 287.5,305 280,297.5 280,277.5 277.5,275 272.5,280 267.5,280 262.5,285 252.5,285 247.5,290 242.5,290 237.5,295 202.5,295 195,287.5 195,282.5 190,277.5 195,272.5 195,262.5 200,257.5 200,252.5 205,247.5 205,237.5 195,227.5 195,217.5 190,212.5 195,207.5 195,197.5 197.5,195 202.5,195 207.5,190 227.5,190 232.5,195 242.5,195 247.5,200 252.5,200 257.5,205 267.5,205 272.5,210 277.5,210 282.5,215 327.5,215 332.5,210 352.5,210 355,207.5 355,202.5 360,197.5 360,192.5 387.5,165 392.5,165Z"/><path d="M637.5,1285 652.5,1285 672.5,1305 692.5,1305 697.5,1310 702.5,1310 720,1327.5 720,1347.5 715,1352.5 715,1362.5 695,1382.5 695,1387.5 690,1392.5 690,1397.5 685,1402.5 685,1407.5 680,1412.5 680,1417.5 675,1422.5 675,1427.5 660,1442.5 660,1447.5 640,1467.5 640,1472.5 632.5,1480 627.5,1480 625,1482.5 625,1487.5 620,1492.5 620,1497.5 615,1502.5 615,1507.5 607.5,1515 602.5,1515 597.5,1520 592.5,1520 590,1522.5 590,1532.5 577.5,1545 552.5,1545 540,1532.5 540,1527.5 535,1522.5 535,1507.5 530,1502.5 530,1382.5 535,1377.5 535,1362.5 540,1357.5 540,1352.5 545,1347.5 545,1337.5 550,1332.5 550,1327.5 555,1322.5 555,1317.5 560,1312.5 560,1307.5 567.5,1300 572.5,1300 577.5,1295 602.5,1295 615,1307.5 615,1312.5 620,1317.5 615,1322.5 615,1327.5 617.5,1330 627.5,1330 635,1322.5 630,1317.5 630,1307.5 625,1302.5 630,1297.5 630,1292.5Z"/></g></svg>
+    <p class="tag" aria-live="polite"></p>
+    <div class="cover" aria-hidden="true">
+        <span class="big">Birds</span><span class="wee">and</span><span class="big">aquatic animals</span><span class="wee">of</span><span class="big place">Maine</span>
+    </div>
+  </div>
+</main>
+<dialog id="days" aria-label="Choose a day">
+  <div class="month">
+    <header>
+      <button class="arrow" id="month-back" aria-label="Earlier month"><svg viewBox="0 0 7 12"><path d="M6 1 1 6l5 5"/></svg></button>
+      <span id="month-name" aria-live="polite"></span>
+      <button class="arrow" id="month-on" aria-label="Later month"><svg viewBox="0 0 7 12"><path d="m1 1 5 5-5 5"/></svg></button>
+    </header>
+    <ol></ol>
+    <a id="newest" hidden>Back to the newest page</a>
+  </div>
+</dialog>
+<footer class="after">
+  <h2>About the drawings</h2>
+  <p>These animals come from old natural history books mostly from the 1800s and early 1900s. The drawings are trimmed from original scans and arranged at random every day.</p>
+  <p>There are currently 345 birds and 107 aquatic animals in rotation.</p>
+  <details><summary>Sources</summary>
+    <p>Images are approved for use under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, and birds were previously sourced by <a href="https://github.com/arnegiacomo/fugleramme">fugleramme</a>.</p>
+    <ul><li>Black Crappie, <i>Pomoxis nigromaculatus</i>. Annual report. Albany, N.Y.: The Commission, 1903–1911. <a href="https://www.flickr.com/photos/biodivlibrary/50953185192/">See the original</a></li>
+<li>Black-legged Kittiwake, <i>Rissa tridactyla</i>. von Wright. <a href="https://www.rawpixel.com/image/8865160/kittiwake-1837-magnus-von-wright">See the original</a></li>
+<li>Bullock&#x27;s Oriole, <i>Icterus bullockii</i>. Audubon. <a href="https://commons.wikimedia.org/wiki/File:388_I._Nuttall%27s_Starling_-_2._Yellow-headed_Troopial_-_3._Bullock%27s_Oriole.jpg">See the original</a></li>
+<li>Clay-colored Sparrow, <i>Spizella pallida</i>. Audubon. <a href="https://www.biodiversitylibrary.org/page/40419494">See the original</a></li>
+<li>Common Eider, <i>Somateria mollissima</i>. Gould. <a href="https://commons.wikimedia.org/wiki/File:GouldBirdsEuropeVEider_Duck.jpg">See the original</a></li>
+<li>Common Whelk, <i>Buccinum undatum</i>. Atlas de poche des coquilles des côtes de France. Paris: Librairie des sciences naturelles, Paul Klincksiek, 1913. <a href="https://www.flickr.com/photos/biodivlibrary/6312231776/">See the original</a></li>
+<li>Glaucous Gull, <i>Larus hyperboreus</i>. von Wright. <a href="https://commons.wikimedia.org/wiki/File:Bird_illustration_from_Svenska_F%C3%A5glar_(Swedish_Birds)_by_the_von_Wright_brothers_from_rawpixel%27s_original_edition_of_the_publication_00181.jpg">See the original</a></li>
+<li>Harp Seal, <i>Pagophilus groenlandicus</i>. Charles Hamilton Smith. The class Mammalia. London: printed for Geo. B. Whittaker, 1827. <a href="https://www.flickr.com/photos/biodivlibrary/50037229552/">See the original</a></li>
+<li>Purple Finch, <i>Haemorhous purpureus</i>. Audubon. <a href="https://www.audubon.org/art/birds-of-america/purple-finch">See the original</a></li>
+<li>Striped Bass, <i>Morone saxatilis</i>. The fishes of Pennsylvania. Harrisburg, Pa.: E. K. Meyers, 1893. <a href="https://www.flickr.com/photos/biodivlibrary/51100715474/">See the original</a></li>
+<li>White Perch, <i>Morone americana</i>. The fishes of Pennsylvania. Harrisburg, Pa.: E. K. Meyers, 1893. <a href="https://www.flickr.com/photos/biodivlibrary/51101176123/">See the original</a></li>
+<li>White Sucker, <i>Catostomus commersonii</i>. The fishes of Illinois. Springfield, Ill.: Illinois State Journal Co., 1919–1920. <a href="https://www.flickr.com/photos/biodivlibrary/46942022791/">See the original</a>. Scan: Biodiversity Heritage Library on Flickr, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, cut out</li>
+<li>Yellow-bellied Sapsucker, <i>Sphyrapicus varius</i>. Fuertes. <a href="https://commons.wikimedia.org/wiki/File:Annual_report_(1912)_(18429319635).jpg">See the original</a></li></ul></details>
+</footer>
+<script>
+const animals = [["Black Crappie", "Pomoxis nigromaculatus", "It also goes by calico bass, moonfish, speck and strawberry bass."], ["Black-legged Kittiwake", "Rissa tridactyla", "On its cliff ledge it perches facing the wall, with its tail over the edge."], ["Bullock's Oriole", "Icterus bullockii", "It weaves a hanging pouch for a nest, from grass, bark and even yarn."], ["Clay-colored Sparrow", "Spizella pallida", "Its chicks leave the nest about a week before they can fly."], ["Common Eider", "Somateria mollissima", "In Iceland, people build nooks for wild eiders to nest in, and gather the down."], ["Common Whelk", "Buccinum undatum", "Its egg cases wash up on beaches, where they are known as sea wash balls."], ["Glaucous Gull", "Larus hyperboreus", "A pale gull of the high Arctic, where it sometimes nests on snow or ice."], ["Harp Seal", "Pagophilus groenlandicus", "Named for the black patch on its back, which looks like a harp."], ["Purple Finch", "Haemorhous purpureus", "It isn’t really purple: the male is closer to an old rose."], ["Striped Bass", "Morone saxatilis", "It lives in the ocean but goes back to the rivers each spring to lay its eggs."], ["White Perch", "Morone americana", "It isn’t a perch at all, but a small cousin of the striped bass."], ["White Sucker", "Catostomus commersonii", "Ozark fishermen said it waited for the dogwoods to bloom before it spawned."], ["Yellow-bellied Sapsucker", "Sphyrapicus varius", "It drills neat rows of holes in trees, then comes back to drink the sap."]];  // [everyday, Latin, a fact or nothing]
+const svg = document.querySelector('.sheet > svg'), veil = svg.querySelector('.veil'), tag = document.querySelector('.tag');
+const shapes = [...svg.querySelectorAll('.shapes path')];
+let shown = null, kept = null;
+shapes.forEach((p, i) => { p.tabIndex = 0; p.setAttribute('role', 'img'); p.setAttribute('aria-label', animals[i][0]); });
+
+function place(i) {  // under the animal, or over it where there is no room below
+  const animal = shapes[i].getBoundingClientRect(), sheet = svg.getBoundingClientRect(), view = visualViewport;
+  // where the zoomed-in part starts. Not offsetLeft: iPhones measure animals from there already, other phones do not
+  const viewX = view.pageLeft - scrollX, viewY = view.pageTop - scrollY;
+  // the same size, and in sight, however far a phone is zoomed in
+  const size = 1 / view.scale, w = tag.offsetWidth * size, h = tag.offsetHeight * size, gap = 4 * size;
+  // never on the thin border round the picture, and always a little short of it
+  const line = getComputedStyle(svg.parentElement, '::before'), room = parseFloat(line.borderTopWidth) + sheet.width * .012 + 3;
+  const inX = parseFloat(line.left) + room, inY = parseFloat(line.top) + room;
+  const left = Math.max(sheet.left + inX, viewX + gap), right = Math.min(sheet.right - inX, viewX + view.width - gap);
+  const top = Math.max(sheet.top + inY, viewY + gap), bottom = Math.min(sheet.bottom - inY, viewY + view.height - gap);
+  let y = animal.bottom + gap;
+  if (y > bottom - h) y = Math.max(animal.top - h - gap, top);
+  let x = Math.min(Math.max(animal.left + animal.width / 2 - w / 2, left), right - w);
+  // on a phone on its side the picture is too small to hold it: it goes where the date is
+  const date = document.querySelector('.caption').getBoundingClientRect();
+  if (date.left >= sheet.right && size > .98) { x = date.left + date.width / 2 - w / 2; y = sheet.top + sheet.height / 2 - h / 2; }
+  tag.style.transform = `translate(${x - sheet.left}px, ${y - sheet.top}px) scale(${size})`;
+}
+visualViewport.addEventListener('resize', () => { if (shown !== null) place(shown); });
+function show(i) {
+  if (i === shown) return;
+  shown = i;
+  svg.classList.toggle('on', i !== null);
+  if (i === null) return;
+  veil.setAttribute('d', 'M0,0H1200V1600H0Z' + shapes[i].getAttribute('d'));
+  const name = document.createElement('strong'), latin = document.createElement('i');
+  name.textContent = animals[i][0]; latin.textContent = animals[i][1];
+  const fact = document.createElement('span'); fact.textContent = animals[i][2];
+  tag.replaceChildren(name, latin, ...animals[i][2] ? [fact] : []);
+  place(i);
+}
+const under = e => { const i = shapes.indexOf(e.target); return i < 0 ? null : i; };
+// a mouse shows whatever is under it right now, looked up at every move so that it cannot stay on an animal it has left
+for (const type of ['pointermove', 'pointerover']) addEventListener(type, e => { if (e.pointerType === 'mouse') show(kept ?? under(e)); });
+document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') show(kept); });
+// a click keeps that animal, and one anywhere else lets it go. With a finger, whatever is tapped next brings back the
+// full picture, another animal too, so that nobody has to find an empty spot. Not the 'click' event: iPhones send none for a tap on
+// bare paper, and move one that lands near an animal onto it
+let press = null;
+addEventListener('pointerdown', e => { press = e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null; });
+addEventListener('pointercancel', () => { press = null; });  // it was a scroll
+addEventListener('pointerup', e => {
+  if (!press || !e.isPrimary || Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 12) return;
+  press = null;
+  const label = tag.getBoundingClientRect(), i = under(e);
+  // the label counts as outside too, not as whichever animal it happens to cover
+  const onLabel = shown !== null && e.clientX > label.left && e.clientX < label.right && e.clientY > label.top && e.clientY < label.bottom;
+  kept = (e.pointerType !== 'mouse' && kept !== null) || (onLabel && i !== shown) ? null : i;
+  show(kept);
+});
+// the Tab key
+svg.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { kept = null; show(under(e)); } });
+svg.addEventListener('focusout', () => show(kept));
+addEventListener('keydown', e => { if (e.key === 'Escape') { kept = null; show(null); } });
+
+// the cover: shown long enough to read, then it fades; a click or a key fades it at once
+const root = document.documentElement, cover = document.querySelector('.cover');
+function openCover() {
+  if (!root.classList.contains('closed')) return;
+  root.classList.replace('closed', 'opening');
+  cover.addEventListener('animationend', e => { if (e.target === cover) root.classList.remove('opening'); });
+}
+if (root.classList.contains('closed')) {
+  cover.addEventListener('click', openCover);
+  addEventListener('keydown', openCover, { once: true });
+  const seen = new Promise(done => { const look = () => { if (!document.hidden) done(); }; look(); document.addEventListener('visibilitychange', look); });
+  const ready = Promise.race([Promise.allSettled([document.fonts.ready, document.querySelector('.sheet img').decode()]), new Promise(r => setTimeout(r, 4000))]);
+  Promise.all([seen, ready]).then(() => setTimeout(openCover, 1700));
+}
+
+// Past pages. The list of days is one small file shared by every page, so an old page knows of the newer ones
+const here = '2026-12-25', $ = id => document.getElementById(id);
+const long = (iso, how) => new Date(iso + 'T12:00').toLocaleDateString('en-US', how);
+fetch('../days.json').then(r => r.json()).then(all => {
+  const days = all.filter(d => d <= today || d === here);
+  const has = new Set(days), at = days.indexOf(here), url = d => `../${d}/index.html`;
+  const go = d => { if (d) location.href = url(d); };
+  const [earlier, later] = [days[at - 1], days[at + 1]];
+  for (const [id, d] of [['earlier', earlier], ['later', later]]) if (d) {
+    $(id).href = url(d); $(id).hidden = false;
+    $(id).title = long(d, { month: 'long', day: 'numeric' }); $(id).setAttribute('aria-label', $(id).title);
+  }
+  const card = $('days');
+  if (later) { $('newest').href = url(days.at(-1)); $('newest').hidden = false; }
+  addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || card.open) return;
+    if (e.key === 'ArrowLeft') go(earlier); if (e.key === 'ArrowRight') go(later);
+  });
+  let from = null;  // a sideways swipe on the picture turns the page, unless it is zoomed in: then it moves the picture
+  const zoomed = () => visualViewport.scale > 1.02;
+  visualViewport.addEventListener('resize', () => { svg.parentElement.style.touchAction = zoomed() ? 'auto' : ''; });
+  svg.addEventListener('pointerdown', e => { from = e.pointerType === 'touch' && e.isPrimary && !zoomed() ? [e.clientX, e.clientY] : null; });
+  svg.addEventListener('pointerup', e => {
+    if (!from || !e.isPrimary || zoomed()) return;
+    const x = e.clientX - from[0], y = e.clientY - from[1]; from = null;
+    if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) go(x > 0 ? earlier : later);
+  });
+
+  const months = [...new Set(days.map(d => d.slice(0, 7)))], grid = card.querySelector('ol');
+  let month = months.indexOf(here.slice(0, 7));
+  function draw() {
+    const m = months[month], [year, number] = m.split('-').map(Number), blank = new Date(year, number - 1, 1).getDay(), last = new Date(year, number, 0).getDate();
+    $('month-name').textContent = long(m + '-01', { month: 'long', year: 'numeric' });
+    $('month-back').hidden = month === 0; $('month-on').hidden = month === months.length - 1;
+    grid.replaceChildren(...[...'SMTWTFS'].map(d => { const li = document.createElement('li'); li.className = 'week'; li.textContent = d; li.ariaHidden = 'true'; return li; }),
+      ...Array.from({ length: 42 }, (_, n) => {  // always six weeks, so that the card and its arrows stay put
+        const li = document.createElement('li'), day = n - blank + 1;
+        if (day < 1 || day > last) { li.innerHTML = '&nbsp;'; li.ariaHidden = 'true'; return li; }
+        const iso = `${m}-${String(day).padStart(2, '0')}`;
+        if (!has.has(iso)) { li.textContent = day; return li; }
+        const a = document.createElement('a'); a.href = url(iso); a.textContent = day;
+        a.setAttribute('aria-label', long(iso, { month: 'long', day: 'numeric' })); if (iso === here) { a.setAttribute('aria-current', 'page'); a.autofocus = true; }
+        li.append(a); return li;
+      }));
+  }
+  $('month-back').onclick = () => { month--; draw(); }; $('month-on').onclick = () => { month++; draw(); };
+  const date = $('date'); date.disabled = false; date.title = 'Choose a day';
+  date.onclick = () => {  // over the picture: above the date on a computer, below it on a phone
+    month = months.indexOf(here.slice(0, 7)); draw(); card.showModal();
+    const r = date.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, y = r.top - h - 8;
+    card.style.left = scrollX + Math.max(8, r.left + r.width / 2 - w / 2) + 'px';
+    card.style.top = scrollY + (y > 0 ? y : r.bottom + 8) + 'px';
+  };
+  card.onclick = e => { if (e.target === card) card.close(); };  // anywhere outside it
+});
+</script>
+</body>
+</html>
